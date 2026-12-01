@@ -13,5 +13,10 @@
     {
       "code": "pack-arte"
     }
-  ]
+  ],
+  "numero": "D-2026-001",
+  "remise": {
+    "libelle": "Remise",
+    "pct": 10
+  }
 }
