@@ -1,0 +1,17 @@
+{
+  "type": "devis",
+  "date": "2026-12-01",
+  "client": {
+    "type": "professionnel",
+    "societe": "Paymos",
+    "rue": "Rue du Bois d'Huberbu 83",
+    "code_postal": "7100",
+    "ville": "La Louvière",
+    "tva": "BE 0698.937.656"
+  },
+  "lignes": [
+    {
+      "code": "pack-arte"
+    }
+  ]
+}

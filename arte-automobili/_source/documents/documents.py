@@ -322,7 +322,8 @@ def document(t, demande, numero, dossier):
 
     infos = []
     if t == "devis":
-        infos += [("Conditions", cond["devis"]), ("Paiement", cond["paiement"])]
+        conditions = cond["devis"] if demande.get("vehicule") else cond["devis"].replace(" décrit ci-dessus", "")
+        infos += [("Conditions", conditions), ("Paiement", cond["paiement"])]
     elif t == "offre":
         infos += [("Conditions", cond["offre"]), ("Validité", f"Offre valable {cond['validite_offre_jours']} jours, jusqu'au {jour_long(d + timedelta(days=cond['validite_offre_jours']))}.")]
     else:
