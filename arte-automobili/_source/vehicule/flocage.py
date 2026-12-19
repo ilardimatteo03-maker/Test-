@@ -1,15 +1,16 @@
 """Flocage simple de la camionnette Arte Automobili, un Renault Kangoo de 2011 : lettrage découpé posé
-uniquement sur les deux vitres latérales arrière (côté gauche et côté droit). Rien à l'arrière. Aucun vert.
+sur les deux vitres latérales arrière (côté gauche et côté droit) et sur la lunette du hayon. Aucun vert.
 
 Une seule couleur de vinyle : Bianco (#EEEDE7), le blanc cassé de la marque, lisible sur vitre teintée
 quelle que soit la couleur de la carrosserie. Logo, slogan de la carte de visite (sans « premium »),
-pictogrammes Instagram et Facebook avec le nom du compte.
+téléphone, pictogrammes Instagram et Facebook avec le nom du compte.
 Tout le texte est vectorisé (aucune police à installer chez le poseur).
 
 Sorties dans 23_flocage-camionnette/ :
-  fichiers-decoupe/vitre-laterale-arriere.svg et .pdf — à l'échelle 1:1, en millimètres, une seule couleur
-  mise-en-situation.png                                — côté gauche et côté droit de la camionnette
-  apercu-fichier.png                                   — le lettrage sur fond de vitre teintée
+  fichiers-decoupe/vitre-laterale-arriere.svg et .pdf — vitres latérales arrière, 1:1, en millimètres
+  fichiers-decoupe/lunette-hayon.svg et .pdf          — lunette du hayon, 1:1, en millimètres
+  mise-en-situation.png                                — côtés gauche et droit, et vue arrière
+  apercu-fichiers.png                                  — les deux lettrages sur fond de vitre teintée
 
     python3 flocage.py
 """
@@ -30,6 +31,7 @@ ARCH_TEXTE = font("archivo", wght=500, wdth=100)   # notes de la mise en situati
 
 SLOGAN = ["DETAILING AUTOMOBILE", "À DOMICILE"]   # slogan de la carte de visite, sans « premium »
 COMPTE = "arteautomobili"                          # nom des comptes Instagram et Facebook
+TELEPHONE = "+32 492 53 42 30"                     # espacé pour se lire de loin
 ARCH_GRAS = font("archivo", wght=800, wdth=100)     # le « f » évidé du pictogramme Facebook
 
 
@@ -97,32 +99,57 @@ def picto_facebook(x, y, S):
     return f'<path fill-rule="evenodd" fill="{BIANCO}" d="{cercle(x + r, y + r, r)} {text_path(ARCH_GRAS, "f", taille, fx, fy)[0]}"/>'
 
 
+def ligne_reseaux(x, haut, S, cap_compte):
+    """Pictogrammes Instagram et Facebook puis le nom du compte ; renvoie le tracé et sa largeur."""
+    c = picto_instagram(x, haut, S) + picto_facebook(x + S + 9, haut, S)
+    p, wc = texte(ARCH_TEXTE, COMPTE, x + 2 * S + 25, haut + S / 2 + cap_compte / 2, cap_compte, aligne="gauche")
+    return c + p, 2 * S + 25 + wc
+
+
 def cote():
-    """Vitre latérale arrière du Kangoo (côtés gauche et droit) : logo, slogan sur deux lignes, réseaux."""
+    """Vitre latérale arrière du Kangoo (côtés gauche et droit) : logo, slogan sur deux lignes, téléphone, réseaux."""
     lw, sl = 340, 420                      # largeur du logo, largeur maxi du slogan
     _, _, vw, vh = logo_box("logo-principal")
     lh = lw * vh / vw
     inter = 0.22
     cap = cap_pour(ARCH_LARGE, SLOGAN[0], sl, 16, inter)
     ws = largeur_texte(ARCH_LARGE, SLOGAN[0], cap, inter)
-    # ligne des réseaux : deux pictogrammes, puis le nom du compte
+    cap_tel = 22
+    wt = largeur_texte(ARCH_TEXTE, TELEPHONE, cap_tel)
     S, cap_compte = 21, 15
-    wc = largeur_texte(ARCH_TEXTE, COMPTE, cap_compte)
-    wr = S + 9 + S + 16 + wc
-    W = max(lw, ws, wr) + 2 * M
+    wr = 2 * S + 25 + largeur_texte(ARCH_TEXTE, COMPTE, cap_compte)
+    W = max(lw, ws, wt, wr) + 2 * M
     c = logo_g("logo-principal", W / 2, M, width=lw, fill=BIANCO, anchor="tc")
     y = M + lh + 46
     for ligne in SLOGAN:
         c += texte(ARCH_LARGE, ligne, W / 2, y, cap, interlettre=inter)[0]
         y += cap * 2.1
-    y += 4
-    c += f'<rect x="{W / 2 - 30:.2f}" y="{y - cap * 2.1 + 14:.2f}" width="60" height="1.6" fill="{BIANCO}"/>'
-    haut = y - cap * 2.1 + 34
-    x = W / 2 - wr / 2
-    c += picto_instagram(x, haut, S) + picto_facebook(x + S + 9, haut, S)
-    c += texte(ARCH_TEXTE, COMPTE, x + 2 * S + 25, haut + S / 2 + cap_compte / 2, cap_compte, aligne="gauche")[0]
+    base = y - cap * 2.1
+    c += f'<rect x="{W / 2 - 30:.2f}" y="{base + 18:.2f}" width="60" height="1.6" fill="{BIANCO}"/>'
+    base_tel = base + 18 + 30 + cap_tel
+    c += texte(ARCH_TEXTE, TELEPHONE, W / 2, base_tel, cap_tel)[0]
+    haut = base_tel + 22
+    p, _ = ligne_reseaux(W / 2 - wr / 2, haut, S, cap_compte)
     H = haut + S + M
-    return W, H, c
+    return W, H, c + p
+
+
+def hayon():
+    """Lunette du hayon : bandeau en haut de la vitre, hors de la course de l'essuie-glace.
+    Le logo à gauche, un filet vertical, puis le téléphone et les réseaux à droite."""
+    lw = 300
+    _, _, vw, vh = logo_box("logo-principal")
+    lh = lw * vh / vw
+    H = lh + 2 * M + 24
+    c = logo_g("logo-principal", M, H / 2, width=lw, fill=BIANCO, anchor="cl")
+    x_filet = M + lw + 40
+    c += f'<rect x="{x_filet:.1f}" y="{H / 2 - lh / 2:.1f}" width="2.5" height="{lh:.1f}" fill="{BIANCO}"/>'
+    x = x_filet + 2.5 + 40
+    cap_tel = 30
+    p1, wt = texte(ARCH_TEXTE, TELEPHONE, x, H / 2 - 6, cap_tel, aligne="gauche")
+    S, cap_compte = 21, 15
+    p2, wr = ligne_reseaux(x, H / 2 + 14, S, cap_compte)
+    return x + max(wt, wr) + M, H, c + p1 + p2
 
 
 # ── Mise en situation : Renault Kangoo (2011), vue de côté, à l'échelle ────
@@ -169,11 +196,47 @@ def kangoo(x, y, L, carrosserie, vitre="#141414"):
     return "".join(o), zone
 
 
+KANGOO_LARGEUR, KANGOO_HAUTEUR = 1830, 1820  # carrosserie, en mm
+
+
+def kangoo_arriere(x, y, k, carrosserie, vitre="#141414"):
+    """Kangoo II vu de dos, à l'échelle k (px par mm). (x, y) = coin bas-gauche au sol.
+    Renvoie le dessin et la zone du lettrage : bandeau en haut de la lunette, au-dessus de l'essuie-glace."""
+    W, H = KANGOO_LARGEUR * k, KANGOO_HAUTEUR * k
+    X = lambda f: x + W * f  # noqa: E731
+    Y = lambda f: y - H * f  # noqa: E731
+    roue = 0.17 * H
+    o = [f'<rect x="{X(.06):.1f}" y="{y - roue:.1f}" width="{W * .16:.1f}" height="{roue:.1f}" rx="6" fill="#080808"/>',
+         f'<rect x="{X(.78):.1f}" y="{y - roue:.1f}" width="{W * .16:.1f}" height="{roue:.1f}" rx="6" fill="#080808"/>']
+    corps = (f"M{X(.02):.1f} {Y(.12):.1f} L{X(.01):.1f} {Y(.55):.1f} Q{X(.03):.1f} {Y(.96):.1f} {X(.14):.1f} {Y(.99):.1f} "
+             f"Q{X(.5):.1f} {Y(1.012):.1f} {X(.86):.1f} {Y(.99):.1f} Q{X(.97):.1f} {Y(.96):.1f} {X(.99):.1f} {Y(.55):.1f} "
+             f"L{X(.98):.1f} {Y(.12):.1f} Z")
+    o.append(f'<path d="{corps}" fill="{carrosserie}"/>')
+    # lunette du hayon : trapèze aux angles arrondis
+    hy, by = Y(.90), Y(.585)
+    o.append(f'<path d="M{X(.19):.1f} {hy:.1f} L{X(.81):.1f} {hy:.1f} Q{X(.85):.1f} {hy:.1f} {X(.855):.1f} {hy + 14 * k:.1f} '
+             f'L{X(.885):.1f} {by - 14 * k:.1f} Q{X(.888):.1f} {by:.1f} {X(.85):.1f} {by:.1f} L{X(.15):.1f} {by:.1f} '
+             f'Q{X(.112):.1f} {by:.1f} {X(.115):.1f} {by - 14 * k:.1f} L{X(.145):.1f} {hy + 14 * k:.1f} Q{X(.15):.1f} {hy:.1f} {X(.19):.1f} {hy:.1f} Z" fill="{vitre}"/>')
+    # essuie-glace au repos, pivot en bas au centre
+    o.append(f'<rect x="{X(.22):.1f}" y="{by - 30 * k:.1f}" width="{W * .29:.1f}" height="{max(2, 14 * k):.1f}" rx="2" fill="#050505"/>')
+    o.append(f'<circle cx="{X(.5):.1f}" cy="{by - 23 * k:.1f}" r="{max(3, 22 * k):.1f}" fill="#050505"/>')
+    # feux verticaux (gris), poignée, plaque, pare-chocs
+    for f in (.015, .925):
+        o.append(f'<rect x="{X(f):.1f}" y="{Y(.86):.1f}" width="{W * .06:.1f}" height="{H * .30:.1f}" rx="5" fill="#4a4a4a"/>')
+    o.append(f'<rect x="{X(.36):.1f}" y="{Y(.50):.1f}" width="{W * .28:.1f}" height="{H * .11:.1f}" rx="4" fill="#000" opacity=".25"/>')
+    o.append(f'<rect x="{X(.40):.1f}" y="{Y(.48):.1f}" width="{W * .20:.1f}" height="{H * .065:.1f}" fill="#d9d9d9"/>')
+    o.append(f'<rect x="{X(.005):.1f}" y="{Y(.25):.1f}" width="{W * .99:.1f}" height="{H * .12:.1f}" rx="8" fill="#111"/>')
+    marge = 45 * k
+    zone = (X(.19), hy + marge, W * .62, 0)  # hauteur nulle : le lettrage est calé en haut de la lunette
+    return "".join(o), zone
+
+
 def poser_echelle(compo, zone, px_par_mm):
     """Place une composition à sa vraie taille (px_par_mm) au centre de la zone vitrée."""
     W, H, corps = compo
     zx, zy, zw, zh = zone
-    tx, ty = zx + (zw - W * px_par_mm) / 2, zy + (zh - H * px_par_mm) / 2
+    tx = zx + (zw - W * px_par_mm) / 2
+    ty = zy if zh == 0 else zy + (zh - H * px_par_mm) / 2
     return f'<g transform="translate({tx:.2f} {ty:.2f}) scale({px_par_mm:.5f})">{corps}</g>'
 
 
@@ -181,14 +244,14 @@ def etiquette(x, y, chaine, cap=13, couleur="#1B1B1B", f=ARCH_LARGE, inter=0.22)
     return texte(f, chaine, x, y, cap, couleur=couleur, interlettre=inter, aligne="gauche")[0]
 
 
-def mise_en_situation(cote_c):
-    """Côté gauche (carrosserie sombre) et côté droit (carrosserie claire) : le même lettrage, non inversé,
-    à sa vraie taille par rapport au Kangoo."""
-    Wt, Ht, L, sol = 2400, 1000, 1060, 780
+def mise_en_situation(cote_c, hayon_c):
+    """Côté gauche (carrosserie sombre), côté droit (carrosserie claire) et vue arrière (hayon),
+    chaque lettrage à sa vraie taille par rapport au Kangoo."""
+    Wt, Ht, L, sol = 2400, 1700, 1060, 780
     k = L / KANGOO_L
     o = [f'<rect width="{Wt}" height="{Ht}" fill="#EEEDE7"/>']
-    o.append(etiquette(120, 130, "FLOCAGE — RENAULT KANGOO (2011) — VITRES LATÉRALES ARRIÈRE", 22))
-    o.append(etiquette(120, 178, "Lettrage vinyle découpé blanc cassé (Bianco), posé seulement sur les deux vitres latérales arrière. Aucun aplat, aucun vert.", 15, "#4a4a4a", ARCH_TEXTE, 0))
+    o.append(etiquette(120, 130, "FLOCAGE — RENAULT KANGOO (2011) — VITRES LATÉRALES ARRIÈRE ET HAYON", 22))
+    o.append(etiquette(120, 178, "Lettrage vinyle découpé blanc cassé (Bianco), posé sur les vitres. Aucun aplat, aucun vert.", 15, "#4a4a4a", ARCH_TEXTE, 0))
     x1 = 110
     corps, zone = kangoo(x1, sol, L, "#2B2B2B")
     o.append(corps + poser_echelle(cote_c, zone, k))
@@ -199,20 +262,41 @@ def mise_en_situation(cote_c):
     o.append(poser_echelle(cote_c, (2 * x2 + L - (zx + zw), zy, zw, zh), k))
     o.append(etiquette(x2, sol + 80, "CÔTÉ DROIT", 14))
     o.append(f'<rect x="60" y="{sol:.0f}" width="{Wt - 120}" height="1.5" fill="#1B1B1B" opacity=".5"/>')
-    o.append(etiquette(x2, sol + 122, "Sur la vitre teintée, le lettrage reste lisible quelle que soit la couleur de la carrosserie.", 14, "#4a4a4a", ARCH_TEXTE, 0))
+    # vue arrière, plus grande pour lire le lettrage du hayon
+    sol2, k2 = 1560, 0.36
+    corps3, zone3 = kangoo_arriere(110, sol2, k2, "#2B2B2B")
+    o.append(corps3 + poser_echelle(hayon_c, zone3, k2))
+    o.append(f'<rect x="60" y="{sol2:.0f}" width="{Wt - 120}" height="1.5" fill="#1B1B1B" opacity=".5"/>')
+    tx = 110 + KANGOO_LARGEUR * k2 + 120
+    o.append(etiquette(tx, sol2 - 560, "ARRIÈRE — LUNETTE DU HAYON", 14))
+    notes = ["Bandeau posé en haut de la lunette, au-dessus de la course",
+             "de l'essuie-glace : le vinyle ne s'use pas.",
+             "",
+             "Sur la vitre teintée, tous les lettrages restent lisibles",
+             "quelle que soit la couleur de la carrosserie."]
+    for i, n in enumerate(notes):
+        if n:
+            o.append(etiquette(tx, sol2 - 515 + i * 30, n, 14, "#4a4a4a", ARCH_TEXTE, 0))
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {Wt} {Ht}" width="{Wt}" height="{Ht}">{"".join(o)}</svg>'
 
 
 def main():
     dossier = SORTIE / "fichiers-decoupe"
     dossier.mkdir(parents=True, exist_ok=True)
-    W, H, corps = compo = cote()
-    svg = svg_mm(W, H, corps)
-    (dossier / "vitre-laterale-arriere.svg").write_text(svg)
-    cairosvg.svg2pdf(bytestring=svg.encode(), write_to=str(dossier / "vitre-laterale-arriere.pdf"))
-    print(f"vitre latérale arrière : {W:.0f} × {H:.0f} mm")
-    cairosvg.svg2png(bytestring=svg_mm(W, H, corps, FOND_APERCU).encode(), write_to=str(SORTIE / "apercu-fichier.png"), output_width=1600)
-    situation = mise_en_situation(compo)
+    compos = {"vitre-laterale-arriere": cote(), "lunette-hayon": hayon()}
+    y, morceaux = 40, []
+    for nom, (W, H, corps) in compos.items():
+        svg = svg_mm(W, H, corps)
+        (dossier / f"{nom}.svg").write_text(svg)
+        cairosvg.svg2pdf(bytestring=svg.encode(), write_to=str(dossier / f"{nom}.pdf"))
+        print(f"{nom} : {W:.0f} × {H:.0f} mm")
+        s = 1.25
+        morceaux.append(f'<g transform="translate(50 {y}) scale({s})"><rect width="{W}" height="{H}" fill="{FOND_APERCU}"/>{corps}</g>')
+        y += H * s + 50
+    Wt = max(W for W, _, _ in compos.values()) * 1.25 + 100
+    planche = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {Wt:.0f} {y:.0f}" width="{Wt:.0f}" height="{y:.0f}"><rect width="{Wt:.0f}" height="{y:.0f}" fill="#EEEDE7"/>{"".join(morceaux)}</svg>'
+    cairosvg.svg2png(bytestring=planche.encode(), write_to=str(SORTIE / "apercu-fichiers.png"), output_width=1600)
+    situation = mise_en_situation(compos["vitre-laterale-arriere"], compos["lunette-hayon"])
     (SORTIE / "mise-en-situation.svg").write_text(situation)
     cairosvg.svg2png(bytestring=situation.encode(), write_to=str(SORTIE / "mise-en-situation.png"), output_width=2400)
 
