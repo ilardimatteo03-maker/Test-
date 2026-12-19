@@ -1,16 +1,17 @@
-"""Flocage simple de la camionnette Arte Automobili, un Renault Kangoo de 2011 : lettrage découpé posé
-sur les deux vitres latérales arrière (côté gauche et côté droit) et sur la lunette du hayon. Aucun vert.
+"""Flocage simple de la camionnette Arte Automobili, un Renault Kangoo de 2011, posé sur les deux vitres
+latérales arrière (côté gauche et côté droit) et sur la lunette du hayon. Aucun vert.
 
-Une seule couleur de vinyle : Bianco (#EEEDE7), le blanc cassé de la marque, lisible sur vitre teintée
-quelle que soit la couleur de la carrosserie. Logo, slogan de la carte de visite (sans « premium »),
-téléphone, pictogrammes Instagram et Facebook avec le nom du compte.
-Tout le texte est vectorisé (aucune police à installer chez le poseur).
+Version retenue : une plaque à fond blanc cassé (Bianco #EEEDE7) aux angles arrondis, lettrage noir (Nero #0D0F0E).
+Variante gardée : le lettrage seul, découpé en Bianco, sans fond.
+Contenu : logo, slogan de la carte de visite (sans « premium »), téléphone, pictogrammes Instagram et Facebook
+avec le nom du compte. Tout le texte est vectorisé (aucune police à installer chez le poseur).
 
-Sorties dans 23_flocage-camionnette/ :
-  fichiers-decoupe/vitre-laterale-arriere.svg et .pdf — vitres latérales arrière, 1:1, en millimètres
-  fichiers-decoupe/lunette-hayon.svg et .pdf          — lunette du hayon, 1:1, en millimètres
-  mise-en-situation.png                                — côtés gauche et droit, et vue arrière
-  apercu-fichiers.png                                  — les deux lettrages sur fond de vitre teintée
+Sorties dans 23_flocage-camionnette/ (1:1, en millimètres) :
+  fichiers-decoupe/vitre-laterale-arriere-fond-blanc.svg et .pdf — vitres latérales arrière, version retenue
+  fichiers-decoupe/lunette-hayon-fond-blanc.svg et .pdf          — lunette du hayon, version retenue
+  fichiers-decoupe/*-sans-fond.svg et .pdf                       — variante : lettrage seul, sans fond
+  mise-en-situation.png                                           — côtés gauche et droit, et vue arrière
+  apercu-fichiers.png                                             — les deux plaques sur fond de vitre teintée
 
     python3 flocage.py
 """
@@ -24,7 +25,9 @@ from glyphs import font, text_path  # noqa: E402
 from kit import ROOT, logo_box, logo_g  # noqa: E402
 
 SORTIE = ROOT / "23_flocage-camionnette"
-BIANCO = "#EEEDE7"          # vinyle : blanc cassé de la marque
+BIANCO = "#EEEDE7"          # blanc cassé de la marque : fond des plaques (ou vinyle de la variante sans fond)
+NERO = "#0D0F0E"            # noir de la marque : lettrage des plaques à fond blanc
+PLAQUE_MARGE, PLAQUE_RAYON = 20, 12  # mm ajoutés autour du lettrage, rayon des angles
 FOND_APERCU = "#1B1B1B"     # vitre teintée, pour les aperçus seulement (gris neutre, sans vert)
 ARCH_LARGE = font("archivo", wght=600, wdth=125)   # capitales espacées, comme « AUTOMOBILI » du logo
 ARCH_TEXTE = font("archivo", wght=500, wdth=100)   # notes de la mise en situation
@@ -156,6 +159,15 @@ def hayon():
 KANGOO_L = 4213  # longueur hors tout en mm
 
 
+def sur_fond_blanc(compo):
+    """Plaque à fond blanc cassé, angles arrondis, lettrage passé en noir. Le bord de la plaque est la ligne de découpe."""
+    W, H, corps = compo
+    m = PLAQUE_MARGE
+    Wp, Hp = W + 2 * m, H + 2 * m
+    plaque = f'<path fill="{BIANCO}" d="{rect_arrondi(0, 0, Wp, Hp, PLAQUE_RAYON)}"/>'
+    return Wp, Hp, plaque + f'<g transform="translate({m} {m})">{corps.replace(BIANCO, NERO)}</g>'
+
+
 def kangoo(x, y, L, carrosserie, vitre="#141414"):
     """Renault Kangoo II (2011) vu de côté, avant à gauche. (x, y) = point au sol à l'avant, L = longueur en px.
     Renvoie le dessin et le rectangle utile de la vitre latérale arrière (x, y, w, h en px)."""
@@ -251,7 +263,7 @@ def mise_en_situation(cote_c, hayon_c):
     k = L / KANGOO_L
     o = [f'<rect width="{Wt}" height="{Ht}" fill="#EEEDE7"/>']
     o.append(etiquette(120, 130, "FLOCAGE — RENAULT KANGOO (2011) — VITRES LATÉRALES ARRIÈRE ET HAYON", 22))
-    o.append(etiquette(120, 178, "Lettrage vinyle découpé blanc cassé (Bianco), posé sur les vitres. Aucun aplat, aucun vert.", 15, "#4a4a4a", ARCH_TEXTE, 0))
+    o.append(etiquette(120, 178, "Plaques vinyle à fond blanc cassé (Bianco), lettrage noir (Nero), posées sur les vitres. Aucun vert.", 15, "#4a4a4a", ARCH_TEXTE, 0))
     x1 = 110
     corps, zone = kangoo(x1, sol, L, "#2B2B2B")
     o.append(corps + poser_echelle(cote_c, zone, k))
@@ -272,7 +284,7 @@ def mise_en_situation(cote_c, hayon_c):
     notes = ["Bandeau posé en haut de la lunette, au-dessus de la course",
              "de l'essuie-glace : le vinyle ne s'use pas.",
              "",
-             "Sur la vitre teintée, tous les lettrages restent lisibles",
+             "Le fond blanc se détache sur la vitre teintée,",
              "quelle que soit la couleur de la carrosserie."]
     for i, n in enumerate(notes):
         if n:
@@ -283,20 +295,24 @@ def mise_en_situation(cote_c, hayon_c):
 def main():
     dossier = SORTIE / "fichiers-decoupe"
     dossier.mkdir(parents=True, exist_ok=True)
-    compos = {"vitre-laterale-arriere": cote(), "lunette-hayon": hayon()}
-    y, morceaux = 40, []
-    for nom, (W, H, corps) in compos.items():
-        svg = svg_mm(W, H, corps)
-        (dossier / f"{nom}.svg").write_text(svg)
-        cairosvg.svg2pdf(bytestring=svg.encode(), write_to=str(dossier / f"{nom}.pdf"))
-        print(f"{nom} : {W:.0f} × {H:.0f} mm")
-        s = 1.25
-        morceaux.append(f'<g transform="translate(50 {y}) scale({s})"><rect width="{W}" height="{H}" fill="{FOND_APERCU}"/>{corps}</g>')
-        y += H * s + 50
-    Wt = max(W for W, _, _ in compos.values()) * 1.25 + 100
+    lettrages = {"vitre-laterale-arriere": cote(), "lunette-hayon": hayon()}
+    plaques = {nom: sur_fond_blanc(c) for nom, c in lettrages.items()}
+    for suffixe, compos in (("fond-blanc", plaques), ("sans-fond", lettrages)):
+        for nom, (W, H, corps) in compos.items():
+            svg = svg_mm(W, H, corps)
+            (dossier / f"{nom}-{suffixe}.svg").write_text(svg)
+            cairosvg.svg2pdf(bytestring=svg.encode(), write_to=str(dossier / f"{nom}-{suffixe}.pdf"))
+            print(f"{nom}-{suffixe} : {W:.0f} × {H:.0f} mm")
+    # planche d'aperçu : les plaques retenues sur fond de vitre teintée
+    s, y, morceaux = 1.25, 40, []
+    for W, H, corps in plaques.values():
+        cadre = f'<rect x="-30" y="-30" width="{W + 60}" height="{H + 60}" fill="{FOND_APERCU}"/>'
+        morceaux.append(f'<g transform="translate(80 {y + 30 * s}) scale({s})">{cadre}{corps}</g>')
+        y += (H + 60) * s + 50
+    Wt = max(W for W, _, _ in plaques.values()) * s + 60 * s + 100
     planche = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {Wt:.0f} {y:.0f}" width="{Wt:.0f}" height="{y:.0f}"><rect width="{Wt:.0f}" height="{y:.0f}" fill="#EEEDE7"/>{"".join(morceaux)}</svg>'
     cairosvg.svg2png(bytestring=planche.encode(), write_to=str(SORTIE / "apercu-fichiers.png"), output_width=1600)
-    situation = mise_en_situation(compos["vitre-laterale-arriere"], compos["lunette-hayon"])
+    situation = mise_en_situation(plaques["vitre-laterale-arriere"], plaques["lunette-hayon"])
     (SORTIE / "mise-en-situation.svg").write_text(situation)
     cairosvg.svg2png(bytestring=situation.encode(), write_to=str(SORTIE / "mise-en-situation.png"), output_width=2400)
 

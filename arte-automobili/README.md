@@ -44,7 +44,7 @@ arte-automobili/
 ├── 20_programme-partenaires/  Stories Instagram du programme d'affiliation pour les professionnels (10 %)
 ├── 21_instagram-a-la-une/    Couvertures des stories à la une : Affiliation, Tarifs, Horaires
 ├── 22_refonte-renaissance/   Refonte « Rinascimento » du thème Shopify (beige et noir, Renaissance italienne)
-├── 23_flocage-camionnette/   Flocage simple du Kangoo : vitres latérales arrière et lunette du hayon (fichiers de découpe 1:1)
+├── 23_flocage-camionnette/   Flocage simple du Kangoo, plaques à fond blanc : vitres latérales arrière et lunette du hayon (fichiers 1:1)
 └── _source/                   Scripts qui régénèrent l'ensemble
 ```
 
