@@ -17,6 +17,7 @@ Quand l'utilisateur donne un client et des prestations, procède ainsi :
 
 - La carte officielle est le design de l'utilisateur (`19_carte-de-visite/design-original/`), recomposé en 85 × 55 mm par `arte-automobili/_source/carte_visite/carte_arte.py`.
 - La proposition blanche est générée par `arte-automobili/_source/carte_visite/carte.py`, une carte par personne de `equipe` dans `donnees.json`, dans `19_carte-de-visite/proposition-blanche/`.
+- La proposition noire (carte de la société, sans nom de personne) est générée par `arte-automobili/_source/carte_visite/carte_noire.py`, dans `19_carte-de-visite/proposition-noire/`.
 
 ## Refonte « Rinascimento »
 
