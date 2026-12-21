@@ -1,10 +1,10 @@
 """Carte de visite Arte Automobili, 85 × 55 mm, version noire : la carte de la société (sans nom de personne).
 
 Même mise en page que la proposition blanche (carte.py), sur fond noir de la marque (Nero) avec le texte
-en blanc cassé (Bianco). Aucun vert.
+en blanc cassé (Bianco). Aucun vert. Tout le texte est en Archivo, la police des stories (série partenaires).
   Recto : le logo principal, centré.
   Verso : « Detailing automobile à domicile » (le slogan de la marque, sans « premium »), le monogramme,
-          un filet, puis le téléphone, l'e-mail et le compte Instagram à gauche, le site et l'adresse à droite.
+          un filet, puis le téléphone et l'e-mail à gauche, le site et le compte Instagram à droite. Pas d'adresse.
 Coordonnées lues dans _source/documents/donnees.json. PDF recto-verso avec 3 mm de fonds perdus,
 texte vectorisé (aucune police à installer chez l'imprimeur), aperçus PNG au format fini.
 
@@ -22,9 +22,11 @@ from glyphs import font  # noqa: E402
 SORTIE = ROOT / "19_carte-de-visite" / "proposition-noire"
 NERO, BIANCO = "#0D0F0E", "#EEEDE7"
 TRAIT = "#3A3C39"   # filet gris anthracite, en aplat (pas de transparence à l'impression)
-POLICES["bodoni-italic"] = font("bodoni-italic", wght=400, opsz=12)
+# Archivo, réglée comme dans les stories : titres en 500 légèrement élargie, texte courant en 400
+POLICES["titre"] = font("archivo", wght=500, wdth=112)
+POLICES["texte"] = font("archivo", wght=400, wdth=100)
 COMPTE = "@arteautomobili"
-T_COORD = 6.6       # pt : un peu plus que sur la carte blanche, le texte clair sur noir « s'affine » à l'impression
+T_COORD = 7         # pt : le texte clair sur noir « s'affine » à l'impression, on le garde confortable
 
 
 def svg(corps, fond_perdu=True):
@@ -41,15 +43,15 @@ def recto():
 def verso():
     x = D["entreprise"]
     c = logo_g("monogramme", CW - M, M + 0.5, height=8, fill=BIANCO, anchor="tr")
-    c += trace("Detailing automobile", M, 13.6, 11, "bodoni", BIANCO)
-    c += trace("à domicile", M, 18.8, 11, "bodoni-italic", BIANCO)
+    c += trace("Detailing automobile", M, 13.4, 10.5, "titre", BIANCO, interlettre=-0.015)
+    c += trace("à domicile", M, 18.3, 10.5, "titre", BIANCO, interlettre=-0.015)
     ligne = CH * 0.618  # même proportion que la carte d'origine et la proposition blanche
     c += f'<rect x="{M}" y="{ligne - 0.1:.2f}" width="{CW - 2 * M}" height="0.2" fill="{TRAIT}"/>'
-    pas, y0 = T_COORD * PT * 1.62, ligne + 7.2
-    for i, s in enumerate([x["telephone"], x["email"], COMPTE]):
-        c += trace(s, M, y0 + i * pas, T_COORD, "mono", BIANCO)
-    for i, s in enumerate([x["site"], x["rue"], f"{x['code_postal']} {x['ville']}"]):
-        c += trace(s, CW - M, y0 + i * pas, T_COORD, "mono", BIANCO, fin=True)
+    pas, y0 = T_COORD * PT * 1.62, ligne + 8.4  # deux lignes, centrées sous le filet
+    for i, s in enumerate([x["telephone"], x["email"]]):
+        c += trace(s, M, y0 + i * pas, T_COORD, "texte", BIANCO)
+    for i, s in enumerate([x["site"], COMPTE]):
+        c += trace(s, CW - M, y0 + i * pas, T_COORD, "texte", BIANCO, fin=True)
     return c
 
 

@@ -38,21 +38,24 @@ Ton design faisait 88,9 × 50,8 mm, le format américain de Canva. Je l'ai recom
 
 La carte de la société, sans nom de personne, est rangée dans `proposition-noire/`. Elle reprend la mise en page de la proposition blanche sur le noir de la marque (Nero #0D0F0E), avec le texte en blanc cassé (Bianco #EEEDE7). Aucun vert.
 
+Tout le texte est en **Archivo**, la police des stories du programme partenaires, choisie pour sa lisibilité.
+
 ![Recto de la carte noire](proposition-noire/apercu-carte-noire-recto.png)
 ![Verso de la carte noire](proposition-noire/apercu-carte-noire-verso.png)
 
 - **Recto :** le logo principal, centré.
 - **Verso :**
-  - « Detailing automobile *à domicile* » en Bodoni : c'est le slogan, sans « premium » ;
+  - « Detailing automobile à domicile » sur deux lignes : c'est le slogan, sans « premium » ;
   - le monogramme ;
   - un filet gris anthracite ;
-  - à gauche, le téléphone, l'e-mail et @arteautomobili ;
-  - à droite, le site et l'adresse.
+  - à gauche, le téléphone et l'e-mail ;
+  - à droite, le site et @arteautomobili ;
+  - pas d'adresse.
 - **Fichier pour l'imprimeur :** `carte-de-visite-noire-85x55-fonds-perdus-3mm.pdf`. Il fait 91 × 61 mm avec 3 mm de fonds perdus. La page 1 est le recto (logo), la page 2 le verso (coordonnées).
 - **Coordonnées :** elles sont lues dans `_source/documents/donnees.json` et se mettent à jour en régénérant la carte.
 - **Impression :**
   - demande un **noir riche** pour l'aplat (par exemple C 60, M 40, J 40, N 100), sinon le noir sort gris foncé ;
-  - les coordonnées sont un peu plus grandes que sur la carte blanche (6,6 pt), car un texte clair sur fond noir paraît plus fin une fois imprimé ;
+  - les coordonnées sont en 7 pt, car un texte clair sur fond noir paraît plus fin une fois imprimé ;
   - un pelliculage mat ou soft-touch évite les traces de doigts.
 
 ## Proposition blanche
