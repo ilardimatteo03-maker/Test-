@@ -1,11 +1,11 @@
-# Story Instagram « Prenez votre rendez-vous dès aujourd’hui »
+# Story Instagram « Réservez votre detailing dès maintenant »
 
 Une story 1080 × 1920 px, prête à publier.
 
-![Story](story-prenez-votre-rendez-vous.png)
+![Story](story-reservez-votre-detailing.png)
 
 - **Photo :** ta photo, la veste ARTE AUTOMOBILI devant la camionnette, en plein écran et sans filtre, comme le demande le guide de marque. Le logo de la veste reste dégagé au milieu.
-- **Un seul texte :** le titre « Prenez votre rendez-vous dès aujourd’hui. » en Archivo, sur trois lignes en haut, sur un léger dégradé noir. Aucun vert.
+- **Un seul texte :** le titre « Réservez votre detailing dès maintenant. » en Archivo, sur trois lignes en haut, sur un léger dégradé noir. Aucun vert.
 - **Zones d'Instagram :** le titre reste sous la zone couverte par l'interface en haut (250 px).
 
 ## Avant de publier
