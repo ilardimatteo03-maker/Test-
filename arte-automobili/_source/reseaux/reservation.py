@@ -32,7 +32,7 @@ h1 i{{font-style:normal}}
 <img class="photo" src="{PHOTO}" alt="">
 <div class="voile-haut"></div>
 <header>
-  <h1>Réservez votre<br>detailing<br>dès maintenant<i>.</i></h1>
+  <h1>Réservez votre detailing<br>dès maintenant<i>.</i></h1>
 </header>
 </body></html>"""
 
