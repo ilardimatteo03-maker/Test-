@@ -5,8 +5,8 @@ Une story 1080 × 1920 px, prête à publier.
 ![Story](story-reservez-votre-detailing.png)
 
 - **Photo :** ta photo, la veste ARTE AUTOMOBILI devant la camionnette, en plein écran et sans filtre, comme le demande le guide de marque. Le logo de la veste reste dégagé au milieu.
-- **Un seul texte :** le titre « Réservez votre detailing dès maintenant. » en Archivo, sur trois lignes en haut, sur un léger dégradé noir. Aucun vert.
-- **Zones d'Instagram :** le titre reste sous la zone couverte par l'interface en haut (250 px).
+- **Un seul texte :** le titre « Réservez votre detailing dès maintenant. » en Archivo (72 px), sur trois lignes en haut, sur un léger dégradé noir. Aucun vert.
+- **Zones d'Instagram :** le titre commence à 200 px du haut, juste sous la barre de progression et le nom du compte.
 
 ## Avant de publier
 
