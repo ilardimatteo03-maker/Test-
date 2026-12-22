@@ -1,10 +1,10 @@
-"""Story Instagram « Réservez votre nettoyage », 1080 × 1920 px.
+"""Story Instagram « Prenez votre rendez-vous dès aujourd’hui », 1080 × 1920 px.
 
 La photo de l'équipe (veste ARTE AUTOMOBILI devant la camionnette) occupe toute la story, sans filtre, comme le veut
-le guide de marque. Un seul texte : le titre « Réservez votre nettoyage. » en Archivo, posé en haut sur un dégradé
+le guide de marque. Un seul texte : le titre « Prenez votre rendez-vous dès aujourd’hui. » en Archivo, posé en haut sur un dégradé
 Nero. Le logo de la veste reste dégagé au milieu. Aucun vert.
 Le titre reste hors de la zone couverte par l'interface d'Instagram (250 px en haut).
-Sortie : 24_story-reservation/story-reservez-votre-nettoyage.png
+Sortie : 24_story-reservation/story-prenez-votre-rendez-vous.png
 
     python3 reservation.py
 """
@@ -32,7 +32,7 @@ h1 i{{font-style:normal}}
 <img class="photo" src="{PHOTO}" alt="">
 <div class="voile-haut"></div>
 <header>
-  <h1>Réservez votre<br>nettoyage<i>.</i></h1>
+  <h1>Prenez votre<br>rendez-vous<br>dès aujourd’hui<i>.</i></h1>
 </header>
 </body></html>"""
 
@@ -41,10 +41,10 @@ if __name__ == "__main__":
     html = SORTIE / "_story-reservation.html"
     html.write_text(PAGE)
     jf = SORTIE / "_jobs.json"
-    jf.write_text(json.dumps([{"in": str(html), "out": str(SORTIE / "story-reservez-votre-nettoyage.png"), "w": SW, "h": SH}]))
+    jf.write_text(json.dumps([{"in": str(html), "out": str(SORTIE / "story-prenez-votre-rendez-vous.png"), "w": SW, "h": SH}]))
     try:
         subprocess.run(["node", str(BASE / "_source" / "render.mjs"), str(jf)], check=True, stdout=subprocess.DEVNULL)
     finally:
         for f in (html, jf):
             f.unlink()
-    print("story :", SORTIE.relative_to(BASE) / "story-reservez-votre-nettoyage.png")
+    print("story :", SORTIE.relative_to(BASE) / "story-prenez-votre-rendez-vous.png")

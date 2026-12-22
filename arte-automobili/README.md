@@ -45,7 +45,7 @@ arte-automobili/
 ├── 21_instagram-a-la-une/    Couvertures des stories à la une : Affiliation, Tarifs, Horaires
 ├── 22_refonte-renaissance/   Refonte « Rinascimento » du thème Shopify (beige et noir, Renaissance italienne)
 ├── 23_flocage-camionnette/   Flocage simple du Kangoo, plaques à fond blanc : vitres latérales arrière et lunette du hayon (fichiers 1:1)
-├── 24_story-reservation/    Story Instagram « Réservez votre nettoyage » (photo de l'équipe, 1080 × 1920)
+├── 24_story-reservation/    Story Instagram « Prenez votre rendez-vous dès aujourd’hui » (photo de l'équipe, 1080 × 1920)
 └── _source/                   Scripts qui régénèrent l'ensemble
 ```
 
